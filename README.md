@@ -1,6 +1,12 @@
-# Evolve — Unified Workspace (Web + Android APK)
+# Evolve — Unified Workspace (PC Web · Android APK · iOS IPA)
 
-Nền tảng quản lý dự án và tài liệu nhóm kết hợp tốc độ của **Linear**, đa góc nhìn trực quan của **Monday.com** và tài liệu dạng block của **Notion** — chạy đồng bộ **Web** và **Mobile Android APK** dùng chung một máy chủ REST API.
+Nền tảng quản lý dự án và tài liệu nhóm kết hợp tốc độ của **Linear**, đa góc nhìn trực quan của **Monday.com** và tài liệu dạng block của **Notion** — chạy đồng bộ **PC Web**, **Android (`.apk`)** và **iOS (`.ipa` / PWA)** dùng chung một máy chủ REST API.
+
+> **Tải sẵn bản phát hành tại mục [Releases `v1.0.0`](../../releases/tag/v1.0.0):**
+> - 🤖 **Android:** `evolve-app.apk`
+> - 🍎 **iOS:** `Evolve-iOS-unsigned.ipa` (hoặc cài PWA trực tiếp qua Safari)
+> - 📊 **Slide báo cáo HUST (ET4711):** `BaoCao_ET4711_Nhom_Evolve_HUST.pptx`
+> - 🌐 **Web Online (HTTPS):** `https://desktop-99g4oqt.tail958814.ts.net`
 
 ---
 

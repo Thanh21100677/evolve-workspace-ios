@@ -1,0 +1,79 @@
+name: CI — Web, API Tests & Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  api-and-web-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install & test Backend API (Prisma + SQLite + Vitest)
+        working-directory: server
+        env:
+          DATABASE_URL: file:./dev.db
+          JWT_SECRET: ci-test-secret
+        run: |
+          npm install
+          npx prisma generate
+          npx prisma db push
+          npm run db:seed
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Install & build Web Frontend
+        working-directory: web
+        run: |
+          npm install --legacy-peer-deps
+          npm run typecheck
+          npm run build
+
+  build-android-apk:
+    needs: api-and-web-ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install & build Web bundle
+        working-directory: web
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+          npx cap sync android
+
+      - name: Build Android Debug APK
+        working-directory: web/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../evolve-app.apk
+          ls -lh ../../evolve-app.apk
+
+      - name: Upload evolve-app.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evolve-app-android-apk
+          path: evolve-app.apk
+          retention-days: 30

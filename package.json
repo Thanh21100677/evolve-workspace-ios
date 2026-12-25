@@ -1,0 +1,18 @@
+{
+  "name": "evolve-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Evolve — Unified Workspace (Linear x Notion x Monday) for Web and Android APK",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix web install",
+    "db:push": "npm --prefix server run db:push",
+    "db:seed": "npm --prefix server run db:seed",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix web run build && npm --prefix server run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server run test",
+    "apk:build": "npm --prefix web run apk:build"
+  }
+}

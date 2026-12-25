@@ -1,0 +1,61 @@
+name: Build iOS IPA (Unsigned for Sideloadly / AltStore)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install --legacy-peer-deps
+
+      - name: Build web production bundle
+        working-directory: web
+        run: npm run build
+
+      - name: Sync Capacitor iOS and CocoaPods
+        working-directory: web
+        run: npx cap sync ios
+
+      - name: Build iOS App (unsigned) with Xcode
+        working-directory: web/ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: web/ios/App
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -r -9 ../../../Evolve-iOS-unsigned.ipa Payload
+          ls -lh ../../../Evolve-iOS-unsigned.ipa
+
+      - name: Upload Evolve-iOS-unsigned.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Evolve-iOS-unsigned-ipa
+          path: Evolve-iOS-unsigned.ipa
+          retention-days: 30
